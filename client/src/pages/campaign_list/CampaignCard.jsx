@@ -1,9 +1,11 @@
 import React from 'react';
+import { useMutation } from 'convex/react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../../../convex/_generated/api';
 
-function CampaignCard({ name, characters, id }) {
+function CampaignCard({ name, characterCount, id }) {
   const navigate = useNavigate();
-  console.log(id);
+  const removeCampaign = useMutation(api.campaigns.remove);
   const trash = (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -30,11 +32,19 @@ function CampaignCard({ name, characters, id }) {
     >
       <div>
         <h2 className="font-serif text-xl">{name}</h2>
-        <p>Players: {characters.length}</p>
+        <p>Players: {characterCount}</p>
       </div>
-      <div className="group flex h-full self-center rounded-r-lg bg-secondary p-3 outline outline-1 outline-primary transition-all duration-300 hover:bg-red-500">
+      <button
+        type="button"
+        aria-label={`Delete ${name}`}
+        onClick={event => {
+          event.stopPropagation();
+          removeCampaign({ id });
+        }}
+        className="group flex h-full self-center rounded-r-lg bg-secondary p-3 outline outline-1 outline-primary transition-all duration-300 hover:bg-red-500"
+      >
         {trash}
-      </div>
+      </button>
     </div>
   );
 }

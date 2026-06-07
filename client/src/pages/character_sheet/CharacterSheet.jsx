@@ -1,18 +1,21 @@
-import React, { useEffect, useState } from 'react';
-import { createRoutesFromChildren, useParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { useQuery } from 'convex/react';
 import AbilityScore from './AbilityScore';
 import SavingThrow from './SavingThrow';
 import NumBox from './NumBox';
-import { io } from 'socket.io-client';
 import RollPopup from './RollPopup';
 import InspoBox from './InspoBox';
 import StaticBox from './StaticBox';
-let socket;
+import { api } from '../../../convex/_generated/api';
 
 function CharacterSheet() {
   const { id } = useParams();
-  const [characterData, setCharacterData] = useState();
-  const [highlightField, setHighlightField] = useState(null);
+  const characterData = useQuery(api.characters.getMine, { id });
+  const highlightField = useQuery(api.characters.getCampaignHighlight, {
+    characterId: id,
+  });
+  const setHighlightField = () => {};
   const [showRoll, setShowRoll] = useState(false);
 
   const inspirationIcon = (
@@ -32,44 +35,18 @@ function CharacterSheet() {
     </svg>
   );
 
-  useEffect(() => {
-    fetch(`/api/characters/${id}`)
-      .then(r => r.json())
-      .then(data => {
-        console.log(data);
-        setCharacterData(data);
-      });
-  }, []);
-
-  useEffect(() => {
-    socket = io('ws://localhost:5555');
-    socket.on('from_server', msg => {
-      if (highlightField === msg) {
-        setHighlightField(null);
-      } else {
-        setHighlightField(msg);
-      }
-    });
-    return () => {
-      socket.off('disconnected', msg => {
-        console.log(msg);
-        socket.disconnect();
-      });
-    };
-  }, []);
-
   // set correctly-cased class
   const characterClass =
-    characterData?.character_class.slice(0, 1).toUpperCase() +
-    characterData?.character_class.slice(1);
+    characterData?.characterClass.slice(0, 1).toUpperCase() +
+    characterData?.characterClass.slice(1);
 
   // set ability score variables
-  const strength = characterData?.strength_score;
-  const dexterity = characterData?.dexterity_score;
-  const constitution = characterData?.constitution_score;
-  const intelligence = characterData?.intelligence_score;
-  const wisdom = characterData?.wisdom_score;
-  const charisma = characterData?.charisma_score;
+  const strength = characterData?.strengthScore;
+  const dexterity = characterData?.dexterityScore;
+  const constitution = characterData?.constitutionScore;
+  const intelligence = characterData?.intelligenceScore;
+  const wisdom = characterData?.wisdomScore;
+  const charisma = characterData?.charismaScore;
 
   function statBonus(stat) {
     return Math.floor(stat / 2 - 5);
@@ -167,7 +144,7 @@ function CharacterSheet() {
         <div className="flex gap-x-2">
           <div className="aspect-square w-1/4 overflow-hidden rounded-lg">
             <img
-              src={characterData?.image_url}
+              src={characterData?.imageUrl}
               alt="character portrait"
               className=""
             />
@@ -226,7 +203,7 @@ function CharacterSheet() {
       <div className="sheet-field col-span-2">
         <h4>Health</h4>
         <StaticBox
-          value={`${characterData?.current_hp} / ${characterData?.hit_point_max}`}
+          value={`${characterData?.currentHp ?? '-'} / ${characterData?.hitPointMax ?? '-'}`}
           id={5}
           highlightField={highlightField}
           setHighlightField={setHighlightField}
@@ -318,7 +295,7 @@ function CharacterSheet() {
         <NumBox
           value={
             '+' +
-            (statBonus(spellModifiers[characterData?.character_class]) +
+            (statBonus(spellModifiers[characterData?.characterClass]) +
               profBonus(characterData?.level))
           }
           id={15}
@@ -330,7 +307,7 @@ function CharacterSheet() {
         <h4>Spell Modifier</h4>
         <NumBox
           value={statBonusString(
-            spellModifiers[characterData?.character_class],
+            spellModifiers[characterData?.characterClass],
           )}
           id={16}
           highlightField={highlightField}
@@ -343,7 +320,7 @@ function CharacterSheet() {
           value={
             8 +
             profBonus(characterData?.level) +
-            statBonus(spellModifiers[characterData?.character_class])
+            statBonus(spellModifiers[characterData?.characterClass])
           }
           id={17}
           highlightField={highlightField}

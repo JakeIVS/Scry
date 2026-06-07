@@ -7,12 +7,15 @@ import {
   yupToFormErrors,
 } from 'formik';
 import React from 'react';
+import { useMutation } from 'convex/react';
 import { useNavigate } from 'react-router-dom';
 import * as Yup from 'yup';
+import { api } from '../../convex/_generated/api';
 
-function NewCampaign({ id }) {
+function NewCampaign() {
   const fieldFormat = 'rounded bg-gradient-to-t from-slate-400 to-white';
   const navigate = useNavigate();
+  const createCampaign = useMutation(api.campaigns.create);
 
   const MySelect = ({ label, ...props }) => {
     const [field, meta] = useField(props);
@@ -41,13 +44,10 @@ function NewCampaign({ id }) {
             .min(5, 'Must be 5 digits')
             .max(5, 'Must be 5 digits'),
         })}
-        onSubmit={values => {
-          fetch('/api/campaigns', {
-            method: 'POST',
-            headers: {
-              'content-type': 'application/json',
-            },
-            body: JSON.stringify(values),
+        onSubmit={async values => {
+          await createCampaign({
+            name: values.name,
+            joinCode: values.join_code || undefined,
           });
           navigate('/campaigns', { replace: false });
         }}

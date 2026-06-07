@@ -1,49 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useParams } from 'react-router-dom';
+import { useMutation, useQuery } from 'convex/react';
 import SavingThrow from '../character_sheet/SavingThrow';
 import NumBtn from './NumBtn';
 import AbilityTemplate from './AbilityTemplate';
 import SaveTemplate from './SaveTemplate';
-import { io } from 'socket.io-client';
-let socket;
+import { api } from '../../../convex/_generated/api';
 
 function CampaignControlPanel() {
   const { id } = useParams();
-  const [campaignData, setCampaignData] = useState({});
-  const [highlightField, setHighlightField] = useState(null);
-
-  useEffect(() => {
-    fetch(`/api/campaigns/${id}`)
-      .then(r => r.json())
-      .then(data => {
-        console.log(data);
-        setCampaignData(data);
-      });
-  }, []);
-
-  useEffect(() => {
-    socket = io('ws://localhost:5555');
-    socket.on('from_server', msg => {
-      if (highlightField === msg) {
-        setHighlightField(null);
-      } else {
-        setHighlightField(msg);
-      }
-    });
-    return () => {
-      socket.off('disconnected', msg => {
-        console.log(msg);
-        socket.disconnect();
-      });
-    };
-  }, []);
+  const campaignData = useQuery(api.campaigns.getMine, { id });
+  const setHighlightedField = useMutation(api.campaigns.setHighlightedField);
+  const highlightField = campaignData?.highlightedField ?? null;
 
   function returnField(value) {
-    console.log(`Emitting: ${value}`);
-    socket.emit('return_field', value);
+    setHighlightedField({
+      id,
+      field: highlightField === value ? undefined : value ?? undefined,
+    });
   }
-
-  console.log(highlightField);
 
   // Create list of skills
   const skillsArray = [
