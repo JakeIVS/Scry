@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import { SignIn, SignUp, useUser } from '@clerk/react';
+import { AuthLoading, Authenticated, Unauthenticated } from 'convex/react';
 import './index.css';
 import CharacterSheet from './pages/character_sheet/CharacterSheet';
 import Header from './components/Header';
-import SignupForm from './components/SignupForm';
-import LoginForm from './components/LoginForm';
 import ErrorScreen from './components/ErrorScreen';
 import UserDash from './components/UserDash';
 import CharacterList from './pages/character_list/CharacterList';
@@ -14,35 +14,16 @@ import SideBar from './components/SideBar';
 import NewCampaign from './components/NewCampaign';
 import CampaignList from './pages/campaign_list/CampaignList';
 import CampaignControlPanel from './pages/dm_panel/CampaignControlPanel';
-import SocketTest from './components/SocketTest';
 
 function App() {
-  const [user, setUser] = useState(null);
   const [sideBar, setSideBar] = useState(false);
+  const { user } = useUser();
 
-  useEffect(() => {
-    fetch('/api/check_session')
-      .then(r => {
-        if (r.ok) {
-          return r.json();
-        }
-      })
-      .then(data => setUser(data));
-  }, []);
-
-  console.log(user);
-  console.log(user?.id);
   return (
     <div>
-      <Header
-        user={user}
-        setUser={setUser}
-        sideBar={sideBar}
-        setSideBar={setSideBar}
-      />
+      <Header sideBar={sideBar} setSideBar={setSideBar} />
       <SideBar
         user={user}
-        setUser={setUser}
         sideBar={sideBar}
         setSideBar={setSideBar}
       />
@@ -51,11 +32,10 @@ function App() {
           <Route
             path="/"
             element={
-              !!user ? (
+              user ? (
                 <UserDash
-                  id={user.id}
-                  firstName={user.first_name}
-                  lastName={user.last_name}
+                  firstName={user.firstName}
+                  lastName={user.lastName}
                 />
               ) : (
                 <HomeScreen />
@@ -64,40 +44,61 @@ function App() {
           />
           <Route
             path="/login"
-            element={<LoginForm user={user} setUser={setUser} />}
+            element={
+              <div className="grid h-full place-items-center bg-gradient-to-t from-primary to-secondary">
+                <SignIn routing="path" path="/login" signUpUrl="/signup" />
+              </div>
+            }
           />
           <Route
             path="/signup"
-            element={<SignupForm user={user} setUser={setUser} />}
+            element={
+              <div className="grid h-full place-items-center bg-gradient-to-t from-primary to-secondary">
+                <SignUp routing="path" path="/signup" signInUrl="/login" />
+              </div>
+            }
           />
           <Route
             path="/characters/new"
-            element={!user ? <ErrorScreen /> : <NewCharacter id={user?.id} />}
+            element={<ProtectedRoute element={<NewCharacter />} />}
           />
           <Route
             path="/characters"
-            element={!user ? <ErrorScreen /> : <CharacterList user={user} />}
+            element={<ProtectedRoute element={<CharacterList />} />}
           />
           <Route
             path="/characters/:id"
-            element={!user ? <ErrorScreen /> : <CharacterSheet />}
+            element={<ProtectedRoute element={<CharacterSheet />} />}
           />
           <Route
             path="/campaigns/new"
-            element={!user ? <ErrorScreen /> : <NewCampaign />}
+            element={<ProtectedRoute element={<NewCampaign />} />}
           />
           <Route
             path="/campaigns"
-            element={!user ? <ErrorScreen /> : <CampaignList user={user} />}
+            element={<ProtectedRoute element={<CampaignList />} />}
           />
           <Route
             path="/campaigns/:id"
-            element={!user ? <ErrorScreen /> : <CampaignControlPanel />}
+            element={<ProtectedRoute element={<CampaignControlPanel />} />}
           />
-          <Route path="/socket-test" element={<SocketTest />} />
         </Routes>
       </div>
     </div>
+  );
+}
+
+function ProtectedRoute({ element }) {
+  return (
+    <>
+      <AuthLoading>
+        <div className="grid h-full place-items-center">Loading...</div>
+      </AuthLoading>
+      <Unauthenticated>
+        <ErrorScreen />
+      </Unauthenticated>
+      <Authenticated>{element}</Authenticated>
+    </>
   );
 }
 

@@ -17,7 +17,7 @@ function NumBox({ value, id, highlightField, setHighlightField }) {
     let total = roll + modifier;
     console.log(`${roll} (${value}) = ${total}`);
     if (highlightField === id) {
-      setHighlightField(null);
+      setHighlightField?.(null);
     }
   }
 

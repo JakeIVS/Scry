@@ -9,7 +9,7 @@ function StaticBox({ value, id, highlightField, setHighlightField }) {
 
   function handleClick() {
     if (highlightField === id) {
-      setHighlightField(null);
+      setHighlightField?.(null);
     }
   }
 

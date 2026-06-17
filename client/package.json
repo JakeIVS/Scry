@@ -1,22 +1,24 @@
 {
-  "name": "oracle",
+  "name": "scry",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:backend": "convex dev",
     "build": "vite build",
+    "convex:deploy": "convex deploy",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@clerk/react": "^6.7.3",
     "@heroicons/react": "^2.0.18",
+    "convex": "^1.40.0",
     "formik": "^2.4.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.14.2",
-    "socket.io": "^4.7.2",
-    "socket.io-client": "^4.7.2",
     "yup": "^1.2.0"
   },
   "devDependencies": {

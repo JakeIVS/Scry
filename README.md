@@ -2,54 +2,40 @@
 
 ## [Demo Video](https://www.loom.com/share/10e7adfbc2ff4a6e9ef9484d69db2730?sid=942e7937-2580-4536-9382-6f97eb62eb92)
 
-Oracle is a react application used for virtual tabletop gaming. At current, it is only compatible with Dungeons and Dragons 5th Edition.
+Scry is a react application used for virtual tabletop gaming. At current, it is only compatible with Dungeons and Dragons 5th Edition.
 
-Oracle allows you to create a campaign or character for a campaign. Once created, the players can view a generated character sheet with all of their character's stats, and the player running the campaign can highlight specific fields on the players' character sheets, helping guide newer players through the gameplay.
+Scry allows you to create a campaign or character for a campaign. Once created, the players can view a generated character sheet with all of their character's stats, and the player running the campaign can highlight specific fields on the players' character sheets, helping guide newer players through the gameplay.
 
 # Getting Started
 
-### Server
+### Clerk and Convex
 
-Once inside the repository, set up the backend environment with the following commands
+Create a Clerk application and enable its Convex integration. Create a Convex
+project, then copy `client/.env.example` to `client/.env.local` and fill in the
+Clerk publishable key and Convex URL.
+
+Set `CLERK_FRONTEND_API_URL` in the Convex development deployment settings to
+the Clerk Frontend API URL. Use the corresponding production values in the
+production Clerk and Convex deployments.
+
+### Local Development
+
+Install dependencies and run Convex and Vite in separate terminals:
 
 ```bash
-$ pipenv install
-$ pipenv shell
+cd client
+npm install
+npm run dev:backend
 ```
 
-This will install all necessary dependencies. To initiate the database, run:
-
 ```bash
-$ export FLASK_APP=app.py
-$ export FLASK_RUN_PORT=5555
-$ flask db init
-```
-
-And then create the first database migration:
-
-```bash
-$ flask db revision --autogenerate -m"create tables"
-$ flask db upgrade head
-```
-
-With the database set up, you can now run the API:
-
-```bash
-$ python app.py
-```
-
-### Client
-
-Navigate into the client folder of the repository, then download the dependencies and run the React app.
-
-```bash
-$ npm install
-$ npm run dev
+cd client
+npm run dev
 ```
 
 # Using the Program
 
-To utilize oracle you must first create an account. Once you are signed in, you will be taken to the user dashboard.
+To utilize Scry you must first create an account. Once you are signed in, you will be taken to the user dashboard.
 
 ## Create a Campaign
 

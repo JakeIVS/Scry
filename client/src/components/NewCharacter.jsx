@@ -7,12 +7,15 @@ import {
   yupToFormErrors,
 } from 'formik';
 import React from 'react';
+import { useMutation } from 'convex/react';
 import { useNavigate } from 'react-router-dom';
 import * as Yup from 'yup';
+import { api } from '../../convex/_generated/api';
 
-function NewCharacter({ id }) {
+function NewCharacter() {
   const fieldFormat = 'rounded bg-gradient-to-t from-slate-400 to-white';
   const navigate = useNavigate();
+  const createCharacter = useMutation(api.characters.create);
 
   const MySelect = ({ label, ...props }) => {
     const [field, meta] = useField(props);
@@ -259,13 +262,20 @@ function NewCharacter({ id }) {
               'Score must be between 1 and 20',
             ),
         })}
-        onSubmit={values => {
-          fetch('/api/characters', {
-            method: 'POST',
-            headers: {
-              'content-type': 'application/json',
-            },
-            body: JSON.stringify(values),
+        onSubmit={async values => {
+          await createCharacter({
+            name: values.name,
+            imageUrl: values.image_url || undefined,
+            race: values.race,
+            gender: values.gender,
+            characterClass: values.character_class,
+            level: Number(values.level),
+            strengthScore: Number(values.strength_score),
+            dexterityScore: Number(values.dexterity_score),
+            constitutionScore: Number(values.constitution_score),
+            intelligenceScore: Number(values.intelligence_score),
+            wisdomScore: Number(values.wisdom_score),
+            charismaScore: Number(values.charisma_score),
           });
           navigate('/characters', { replace: false });
         }}

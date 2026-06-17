@@ -1,7 +1,4 @@
-import { useNavigate } from 'react-router-dom';
-
-function Header({ user, setUser, sideBar, setSideBar }) {
-  const navigate = useNavigate();
+function Header({ sideBar, setSideBar }) {
   const sideBarShown =
     'absolute left-0 top-0 flex h-16 w-2/3 lg:w-3/4 xl:w-4/5 justify-center bg-primary px-3 transition-all';
   const sideBarHidden =
@@ -43,18 +40,13 @@ function Header({ user, setUser, sideBar, setSideBar }) {
     </svg>
   );
 
-  function logout() {
-    setUser(null);
-    navigate('/', { replace: false });
-  }
-
   return (
     <div className={!sideBar ? sideBarHidden : sideBarShown}>
       <a
         href="/"
         className="absolute left-2 top-3 font-serif text-4xl font-bold text-white"
       >
-        Oracle
+        SCRY
       </a>
       {!!sideBar ? closeX : hamburger}
     </div>

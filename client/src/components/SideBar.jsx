@@ -1,25 +1,19 @@
 import React from 'react';
+import { useClerk } from '@clerk/react';
 import { useNavigate } from 'react-router-dom';
 
-function SideBar({ sideBar, user, setUser, setSideBar }) {
+function SideBar({ sideBar, user, setSideBar }) {
   const navigate = useNavigate();
+  const { signOut } = useClerk();
   const shown =
     'absolute right-0 top-0 flex h-full w-1/3 lg:w-1/4 xl:w-1/5 flex-col bg-neutral-800 text-white transition-all';
   const hidden = 'absolute right-1 top-0 h-full w-0 transition-all';
 
-  function logout() {
-    setUser(null);
+  async function logout() {
+    await signOut();
     navigate('/', { replace: false });
-    fetch('/api/logout', {
-      method: 'DELETE',
-      headers: {
-        'Content-type': 'application/json',
-      },
-    });
     setSideBar(false);
   }
-
-  console.log(user);
 
   if (!user) {
     return (
@@ -50,12 +44,12 @@ function SideBar({ sideBar, user, setUser, setSideBar }) {
       <div className={!sideBar ? 'hidden' : null}>
         <div className="flex flex-col justify-center gap-3 p-16 px-24">
           <img
-            src="/src/assets/placeholder-portrait.jpg"
+            src={user.imageUrl || '/src/assets/placeholder-portrait.jpg'}
             alt="Profile Image"
             className="aspect-square h-1/2 rounded-full"
           />
           <h2 className="text-center text-lg font-semibold">
-            {user.first_name} {user.last_name}
+            {user.fullName || user.primaryEmailAddress?.emailAddress}
           </h2>
         </div>
         <nav>
